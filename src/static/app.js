@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const searchInput = document.getElementById("activity-search");
   const searchButton = document.getElementById("search-button");
   const categoryFilters = document.querySelectorAll(".category-filter");
+  const difficultyFilters = document.querySelectorAll(".difficulty-filter");
   const dayFilters = document.querySelectorAll(".day-filter");
   const timeFilters = document.querySelectorAll(".time-filter");
 
@@ -37,6 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // State for activities and filters
   let allActivities = {};
   let currentFilter = "all";
+  let currentDifficulty = "all";
   let searchQuery = "";
   let currentDay = "";
   let currentTimeRange = "";
@@ -53,6 +55,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Initialize filters from active elements
   function initializeFilters() {
+    const activeDifficultyFilter = document.querySelector(
+      ".difficulty-filter.active"
+    );
+    if (activeDifficultyFilter) {
+      currentDifficulty = activeDifficultyFilter.dataset.difficulty;
+    }
+
     // Initialize day filter
     const activeDayFilter = document.querySelector(".day-filter.active");
     if (activeDayFilter) {
@@ -425,6 +434,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      // All means activities with no specified difficulty, not every activity
+      const matchesDifficulty = currentDifficulty === "all"
+        ? !details.difficulty
+        : details.difficulty === currentDifficulty;
+      if (!matchesDifficulty) {
+        return;
+      }
+
       // Apply weekend filter if selected
       if (currentTimeRange === "weekend" && details.schedule_details) {
         const activityDays = details.schedule_details.days;
@@ -587,6 +604,15 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    if (["Beginner", "Intermediate", "Advanced"].includes(details.difficulty)) {
+      const difficultyLabel = document.createElement("p");
+      difficultyLabel.className = "activity-difficulty";
+      difficultyLabel.textContent = `Difficulty: ${details.difficulty}`;
+      activityCard.insertBefore(
+        difficultyLabel, activityCard.querySelector(".tooltip")
+      );
+    }
+
     activitiesList.appendChild(activityCard);
   }
 
@@ -611,6 +637,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Update current filter and display filtered activities
       currentFilter = button.dataset.category;
+      displayFilteredActivities();
+    });
+  });
+
+  // Add event listeners to difficulty filter buttons
+  difficultyFilters.forEach((button) => {
+    button.addEventListener("click", () => {
+      difficultyFilters.forEach((btn) => btn.classList.remove("active"));
+      button.classList.add("active");
+      currentDifficulty = button.dataset.difficulty;
       displayFilteredActivities();
     });
   });
