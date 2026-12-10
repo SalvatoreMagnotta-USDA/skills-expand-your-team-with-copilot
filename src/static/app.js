@@ -1,6 +1,30 @@
 import { createActivitySharing } from "./sharing.js";
 
 document.addEventListener("DOMContentLoaded", () => {
+  const themeToggle = document.getElementById("theme-toggle");
+
+  function setTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+  }
+
+  try {
+    setTheme(localStorage.getItem("theme"));
+  } catch {
+    setTheme("light");
+  }
+
+  themeToggle.addEventListener("click", () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    setTheme(theme);
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      // Theme switching still works when browser storage is unavailable.
+    }
+  });
+
   // DOM elements
   const activitiesList = document.getElementById("activities-list");
   const messageDiv = document.getElementById("message");

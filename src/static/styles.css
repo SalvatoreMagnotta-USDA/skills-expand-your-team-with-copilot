@@ -1,7 +1,9 @@
 /* Color palette */
 :root {
+  color-scheme: light;
   /* Primary colors */
   --primary: #1a237e;
+  --heading: var(--primary);
   --primary-light: #534bae;
   --primary-dark: #000051;
   --primary-text: #ffffff;
@@ -30,6 +32,31 @@
   --error-light: #ffebee;
   --info: #0c5460;
   --info-light: #d1ecf1;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --heading: #b6beff;
+  --background: #121212;
+  --surface: #1e1e1e;
+  --text-primary: #eeeeee;
+  --text-secondary: #bbbbbb;
+  --border: #444444;
+  --border-light: #333333;
+  --border-focus: #777777;
+  --success: #81c784;
+  --success-light: #18371f;
+  --warning: #ffb74d;
+  --warning-light: #3d3019;
+  --error: #ef9a9a;
+  --error-light: #421e1e;
+  --info: #80deea;
+  --info-light: #17383d;
+}
+
+input {
+  background-color: var(--surface);
+  color: var(--text-primary);
 }
 
 * {
@@ -91,7 +118,7 @@ section h3 {
   margin-bottom: 15px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
-  color: var(--primary);
+  color: var(--heading);
   font-size: 1.1rem;
 }
 
@@ -113,7 +140,7 @@ section h3 {
   margin-bottom: 15px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
-  color: var(--primary);
+  color: var(--heading);
   font-size: 1.1rem;
 }
 
@@ -171,7 +198,7 @@ section h3 {
 
 .activity-card h4 {
   margin-bottom: 8px;
-  color: var(--primary);
+  color: var(--heading);
   font-size: 1rem;
   letter-spacing: 0.3px;
   padding-bottom: 6px;
@@ -292,7 +319,7 @@ section h3 {
 }
 
 .participants-list h5 {
-  color: var(--primary);
+  color: var(--heading);
   margin-bottom: 5px;
   font-size: 0.8em;
 }
@@ -491,7 +518,7 @@ button {
 
 /* Login modal specific styling */
 #login-modal .modal-content h3 {
-  color: var(--primary);
+  color: var(--heading);
   font-size: 1.2rem;
   margin-bottom: 15px;
   text-align: center;
@@ -660,9 +687,14 @@ footer {
 
 /* User controls in header */
 #user-controls {
-  position: absolute;
-  top: 10px;
-  right: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  align-self: flex-end;
+  order: -1;
+  max-width: calc(100% - 30px);
+  margin: 0 15px 8px;
 }
 
 #user-status {
