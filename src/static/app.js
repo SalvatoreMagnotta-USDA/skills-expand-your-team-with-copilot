@@ -1,4 +1,30 @@
+import { createActivitySharing } from "./sharing.js";
+
 document.addEventListener("DOMContentLoaded", () => {
+  const themeToggle = document.getElementById("theme-toggle");
+
+  function setTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+  }
+
+  try {
+    setTheme(localStorage.getItem("theme"));
+  } catch {
+    setTheme("light");
+  }
+
+  themeToggle.addEventListener("click", () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    setTheme(theme);
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      // Theme switching still works when browser storage is unavailable.
+    }
+  });
+
   // DOM elements
   const activitiesList = document.getElementById("activities-list");
   const messageDiv = document.getElementById("message");
@@ -42,6 +68,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchQuery = "";
   let currentDay = "";
   let currentTimeRange = "";
+  let sharedActivity = new URLSearchParams(window.location.hash.slice(1)).get(
+    "activity"
+  );
+  let sharedActivityPending = Boolean(sharedActivity);
 
   // Authentication state
   let currentUser = null;
@@ -480,19 +510,33 @@ document.addEventListener("DOMContentLoaded", () => {
           <p>Try adjusting your search or filter criteria</p>
         </div>
       `;
-      return;
+    } else {
+      // Display filtered activities
+      Object.entries(filteredActivities).forEach(([name, details]) => {
+        renderActivityCard(name, details);
+      });
     }
 
-    // Display filtered activities
-    Object.entries(filteredActivities).forEach(([name, details]) => {
-      renderActivityCard(name, details);
-    });
+    if (sharedActivityPending) {
+      sharedActivityPending = false;
+      const sharedCard = activitiesList.querySelector(".shared-activity");
+      if (sharedCard) {
+        sharedCard.focus({ preventScroll: true });
+        sharedCard.scrollIntoView({ block: "center" });
+      } else {
+        showMessage("The shared activity is no longer available.", "error");
+      }
+    }
   }
 
   // Function to render a single activity card
   function renderActivityCard(name, details) {
     const activityCard = document.createElement("div");
     activityCard.className = "activity-card";
+    if (name === sharedActivity) {
+      activityCard.classList.add("shared-activity");
+      activityCard.tabIndex = -1;
+    }
 
     // Calculate spots and capacity
     const totalSpots = details.max_participants;
@@ -613,10 +657,35 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     }
 
+    activityCard.appendChild(createActivitySharing(name));
     activitiesList.appendChild(activityCard);
   }
 
   // Event listeners for search and filter
+  window.addEventListener("hashchange", () => {
+    sharedActivity = new URLSearchParams(window.location.hash.slice(1)).get(
+      "activity"
+    );
+    sharedActivityPending = Boolean(sharedActivity);
+    if (sharedActivity) {
+      currentFilter = "all";
+      currentDay = "";
+      currentTimeRange = "";
+      searchQuery = "";
+      searchInput.value = "";
+      categoryFilters.forEach((button) => {
+        button.classList.toggle("active", button.dataset.category === "all");
+      });
+      dayFilters.forEach((button) => {
+        button.classList.toggle("active", button.dataset.day === "");
+      });
+      timeFilters.forEach((button) => {
+        button.classList.toggle("active", button.dataset.time === "");
+      });
+    }
+    fetchActivities();
+  });
+
   searchInput.addEventListener("input", (event) => {
     searchQuery = event.target.value;
     displayFilteredActivities();

@@ -7,6 +7,18 @@ A super simple website application that allows students to view and sign up for 
 - View all available extracurricular activities
 - Filter activities by difficulty, category, day, time, or search
 - Sign up for activities
+- Share activities with friends using Facebook, WhatsApp, X, or Copy link
+
+## Sharing an activity
+
+Use the **Share** controls at the bottom of any activity card. Social links
+open in a new tab so you can review your post before sending it. **Copy link**
+copies a direct link you can paste into a message. If copying is unavailable,
+select and copy the link shown below the button.
+
+Friends opening the link will be taken to the highlighted activity. Sharing
+does not require a login and includes only the activity name and link, never
+student details. Friends must have access to the website to open the link.
 
 ## Difficulty tracks
 
@@ -28,3 +40,9 @@ activities without this field continue to work as activities open to all levels.
 ## Development Guide
 
 For detailed setup and development instructions, please refer to our [Development Guide](../docs/how-to-develop.md).
+
+Run the sharing tests from the repository root with Node.js 22 or later:
+
+```bash
+node --test tests/sharing.test.mjs
+```
